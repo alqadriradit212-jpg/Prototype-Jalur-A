@@ -3429,3 +3429,117 @@ if (document.readyState === 'loading') {
 } else {
   bootstrapFromServer();
 }
+// ===== GOOGLE PROFILE DROPDOWN HANDLER =====
+window.__sougenAuthUser = null;
+
+(function initGoogleProfileSync() {
+  const attach = () => {
+    if (typeof sbClient === 'undefined' || !sbClient) return;
+    sbClient.auth.getSession().then(({ data }) => {
+      if (data && data.session && data.session.user) {
+        window.__sougenAuthUser = data.session.user;
+      }
+    });
+    sbClient.auth.onAuthStateChange((_event, session) => {
+      window.__sougenAuthUser = session ? session.user : null;
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attach);
+  } else {
+    attach();
+  }
+})();
+
+window.renderGoogleProfileMenu = function(fallbackName, fallbackEmail) {
+  const u = window.__sougenAuthUser;
+  const meta = (u && u.user_metadata) ? u.user_metadata : {};
+  const name = meta.full_name || meta.name || fallbackName || 'Pengguna';
+  const email = (u && u.email) || fallbackEmail || '';
+  const avatar = meta.avatar_url || meta.picture || '';
+  const initial = (name.trim()[0] || 'U').toUpperCase();
+
+  const smallAvatar = avatar
+    ? `<img src="${avatar}" alt="${name}" referrerpolicy="no-referrer" class="profile-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span class="profile-avatar-fallback" style="display:none;">${initial}</span>`
+    : `<span class="profile-avatar-fallback">${initial}</span>`;
+
+  const largeAvatar = avatar
+    ? `<img src="${avatar}" alt="${name}" referrerpolicy="no-referrer" class="profile-dropdown-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="profile-dropdown-avatar-fallback" style="display:none;">${initial}</div>`
+    : `<div class="profile-dropdown-avatar-fallback">${initial}</div>`;
+
+  return `
+    <div class="profile-menu-wrap" id="sougenProfileMenu">
+      <button type="button" class="profile-trigger" onclick="window.toggleSougenProfileMenu(event)" aria-label="Menu Profil">
+        ${smallAvatar}
+        <span class="profile-trigger-name">${name}</span>
+        <span class="profile-caret">▼</span>
+      </button>
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-head">
+          ${largeAvatar}
+          <p class="profile-dropdown-name">${name}</p>
+          ${email ? `<p class="profile-dropdown-email">${email}</p>` : ''}
+        </div>
+        <div class="profile-dropdown-list">
+          <button type="button" class="profile-dropdown-item" onclick="window.goProfileRoute('#/tiket')">
+            <span>🎟️</span><span>E-Ticket Saya</span>
+          </button>
+          <button type="button" class="profile-dropdown-item" onclick="window.switchGoogleAccount()">
+            <span>🔄</span><span>Ganti Akun Google</span>
+          </button>
+          <div class="profile-dropdown-divider"></div>
+          <button type="button" class="profile-dropdown-item danger" onclick="window.logoutFromProfileMenu()">
+            <span>🚪</span><span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+};
+
+window.toggleSougenProfileMenu = function(e) {
+  if (e) e.stopPropagation();
+  const wrap = document.getElementById('sougenProfileMenu');
+  if (wrap) wrap.classList.toggle('open');
+};
+
+window.goProfileRoute = function(hash) {
+  const wrap = document.getElementById('sougenProfileMenu');
+  if (wrap) wrap.classList.remove('open');
+  window.location.hash = hash;
+};
+
+window.switchGoogleAccount = async function() {
+  const wrap = document.getElementById('sougenProfileMenu');
+  if (wrap) wrap.classList.remove('open');
+  if (typeof sbClient === 'undefined' || !sbClient) return;
+  const redirectUrl = window.location.origin + window.location.pathname;
+  await sbClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: redirectUrl,
+      queryParams: { prompt: 'select_account' }
+    }
+  });
+};
+
+window.logoutFromProfileMenu = async function() {
+  const wrap = document.getElementById('sougenProfileMenu');
+  if (wrap) wrap.classList.remove('open');
+  if (typeof window.handleLogout === 'function') {
+    await window.handleLogout();
+  } else if (typeof window.logout === 'function') {
+    await window.logout();
+  } else if (typeof sbClient !== 'undefined' && sbClient) {
+    await sbClient.auth.signOut();
+    window.location.hash = '#/';
+    window.location.reload();
+  }
+};
+
+document.addEventListener('click', function(e) {
+  const wrap = document.getElementById('sougenProfileMenu');
+  if (wrap && !wrap.contains(e.target)) {
+    wrap.classList.remove('open');
+  }
+});
