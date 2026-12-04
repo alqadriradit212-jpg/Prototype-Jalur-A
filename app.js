@@ -3007,74 +3007,22 @@ window.handleAdminLoginSubmit = async function(e) {
   }
 };
 
-window.handleGoogleOAuth = async function(presetEmail) {
+window.handleGoogleOAuth = async function() {
   if (state.isSubmitting) return;
-  if (state.supabaseConnected && sbClient && !presetEmail) {
-    try {
-      const redirectUrl = window.location.origin + window.location.pathname;
-      const { error } = await sbClient.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: redirectUrl }
-      });
-      if (!error) return;
-    } catch (oauthErr) {
-      // Lanjut ke prompt fallback jika Google provider belum diaktifkan di Supabase Dashboard
-    }
-  }
-  const email = presetEmail
-    ? String(presetEmail)
-    : prompt('Masuk dengan Google — Masukkan alamat email Google Anda:', 'pengunjung@gmail.com');
-  if (!email) return;
-  const cleanEmail = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    showToast('Format email Google tidak valid.');
+  if (!sbClient) initSupabaseClient();
+  if (!sbClient) {
+    showToast('Koneksi Supabase belum siap. Muat ulang halaman lalu coba lagi.');
     return;
   }
-  const derivedName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  state.isSubmitting = true;
-  try {
-    if (state.apiConnected) {
-      const res = await apiRequest('auth/google', 'POST', { email: cleanEmail, name: derivedName });
-      if (res.user && res.user.role === 'admin') {
-        showToast('Akun Admin silakan masuk melalui halaman khusus Portal Admin (#/admin).');
-        return;
-      }
-      state.authToken = res.token;
-      localStorage.setItem(TOKEN_KEY, res.token);
-      state.isLoggedIn = true;
-      state.userId = res.user.id || null;
-      state.userEmail = res.user.email;
-      state.userName = res.user.name;
-      state.userPhone = res.user.phone || '';
-      state.userRole = 'visitor';
-      if (Array.isArray(res.tickets)) state.tickets = res.tickets;
-      closeModal();
-      showToast(`Berhasil masuk via Google sebagai ${res.user.name}!`);
-      afterAuthRedirect();
-      return;
-    }
-
-    const existing = state.registeredUsers.find(u => u.email.toLowerCase() === cleanEmail);
-    if (!existing) {
-      state.registeredUsers.push({ name: derivedName, email: cleanEmail, phone: '', password: 'oauth-google', role: 'visitor' });
-      saveLocalFallback();
-    }
-    state.isLoggedIn = true;
-    state.userId = null;
-    state.userEmail = cleanEmail;
-    state.userName = existing ? existing.name : derivedName;
-    state.userPhone = existing ? (existing.phone || '') : '';
-    state.userRole = 'visitor';
-    closeModal();
-    showToast(`Berhasil masuk via Google sebagai ${state.userName}!`);
-    afterAuthRedirect();
-  } catch (err) {
-    showToast('Login Google gagal: ' + err.message);
-  } finally {
-    state.isSubmitting = false;
+  const redirectUrl = window.location.origin + window.location.pathname;
+  const { error } = await sbClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: redirectUrl }
+  });
+  if (error) {
+    showToast('Login Google gagal: ' + error.message);
   }
 };
-
 window.handleResetPasswordSubmit = async function(e) {
   if (e && e.preventDefault) e.preventDefault();
   const email = (document.getElementById('rst-email')?.value || '').trim().toLowerCase();
