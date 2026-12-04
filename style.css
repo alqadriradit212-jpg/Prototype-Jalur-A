@@ -1779,3 +1779,12 @@ a.gl-filter{display:inline-block;text-decoration:none}
     padding: 4px 8px 4px 4px;
   }
 }
+/* Hilangkan nama pada tombol profil agar ringkas (hanya foto + panah) */
+.profile-trigger {
+  gap: 6px;
+  padding: 4px 9px 4px 4px;
+}
+
+.profile-trigger-name {
+  display: none !important;
+}
