@@ -842,7 +842,7 @@ function renderHeaderAndDock() {
       ${!state.isLoggedIn ? `
         <button type="button" class="btn btn-ghost btn-sm" onclick="openAuthModal('login')">Masuk</button>
       ` : `
-        <button type="button" class="role-chip" onclick="logoutUser()" title="Keluar dari Akun">${escapeHTML(state.userName)} · Keluar</button>
+      ${window.renderGoogleProfileMenu(state.userName, state.userEmail)}
       `}
     `;
   }
@@ -3525,11 +3525,8 @@ window.switchGoogleAccount = async function() {
 
 window.logoutFromProfileMenu = async function() {
   const wrap = document.getElementById('sougenProfileMenu');
-  if (wrap) wrap.classList.remove('open');
-  if (typeof window.handleLogout === 'function') {
-    await window.handleLogout();
-  } else if (typeof window.logout === 'function') {
-    await window.logout();
+  if (wrap) wrap.classList.remove('open');if (typeof logoutUser === 'function') {
+    await logoutUser();
   } else if (typeof sbClient !== 'undefined' && sbClient) {
     await sbClient.auth.signOut();
     window.location.hash = '#/';
