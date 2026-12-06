@@ -2473,26 +2473,13 @@ window.changeTicketQty = function(delta, maxLimit) {
     return;
   }
   const next = (state.ticketQty || 1) + delta;
-  const quota = getAccountTicketUsage(ev);
-  if (qty > quota.remaining) {
-    showToast(
-      quota.remaining === 0
-        ? `Akun Anda sudah mencapai batas maksimal ${quota.max} tiket untuk event ini.`
-        : `Sisa kuota akun Anda untuk event ini tinggal ${quota.remaining} tiket.`
-    );
-    return;
-  }
-  const attendees = [];
-  for (let i = 0; i < qty; i++) {
-    const customName = (state.attendeeNames && state.attendeeNames[i] ? state.attendeeNames[i].trim() : '');
-    attendees.push(customName || (i === 0 ? holderName : `${holderName} (Peserta ${i + 1})`));
-  }
   if (next < 1 || next > limit) {
     if (next > limit) showToast(`Maksimal ${limit} tiket lagi untuk akun Anda pada event ini.`);
     return;
   }
   state.ticketQty = next;
   router();
+};
 };
 window.toggleVideoAcc = function(key) { state.openAcc[key] = !state.openAcc[key]; router(); };
 
