@@ -1788,3 +1788,165 @@ a.gl-filter{display:inline-block;text-decoration:none}
 .profile-trigger-name {
   display: none !important;
 }
+
+
+/* === KOMPATIBILITAS LINTAS PERANGKAT & BROWSER === */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg {
+  max-width: 100%;
+}
+input, select, textarea {
+  font-size: 16px;
+}
+
+/* === 4 KARTU INFO LENGKAP EVENT === */
+.sc-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.sc-info-card {
+  background: #ffffff;
+  border: 1px solid #cbe7fb;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(12, 74, 110, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+.sc-info-card h3 {
+  margin: 0 0 14px;
+  font-size: 1.06rem;
+  color: #0c4a6e;
+}
+.sc-rundown-list,
+.sc-perk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sc-rundown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sc-rundown-time {
+  flex-shrink: 0;
+  min-width: 60px;
+  text-align: center;
+  background: #f0f9ff;
+  border: 1px solid #cbe7fb;
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.sc-rundown-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #0c4a6e;
+}
+.sc-rundown-item span {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+.sc-map-box {
+  background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 60%, #dcfce7 100%);
+  border: 1px solid #cbe7fb;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0 14px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #0c4a6e;
+}
+.sc-btn-maps,
+.sc-btn-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sc-btn-maps {
+  width: 100%;
+  background: #0284c7;
+  color: #ffffff;
+  margin-top: auto;
+}
+.sc-btn-maps:hover {
+  background: #0369a1;
+}
+.sc-btn-wa {
+  width: 100%;
+  background: #ffffff;
+  color: #15803d;
+  border: 1.5px solid #86efac;
+  margin-top: auto;
+}
+.sc-btn-wa:hover {
+  background: #f0fdf4;
+  border-color: #22c55e;
+}
+.sc-faq-item {
+  border: 1px solid #cbe7fb;
+  border-radius: 10px;
+  background: #f0f9ff;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.sc-faq-btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #0c4a6e;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: left;
+}
+.sc-faq-ans {
+  display: none;
+  padding: 10px 14px 12px;
+  font-size: 0.84rem;
+  color: #334155;
+  border-top: 1px dashed #cbe7fb;
+}
+.sc-faq-item.open .sc-faq-ans {
+  display: block;
+}
+.sc-perk-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+@media (max-width: 768px) {
+  .sc-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
