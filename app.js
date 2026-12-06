@@ -3622,3 +3622,77 @@ document.addEventListener('click', function(e) {
     wrap.classList.remove('open');
   }
 });
+
+
+// === BATAS MAKSIMAL 5 TIKET PER AKUN & SKEMA ROMBONGAN ===
+const MAX_TIKET_PER_AKUN = 5;
+
+function getAccountTicketUsage(ev) {
+  if (!ev || !state.userEmail) {
+    return { used: 0, remaining: MAX_TIKET_PER_AKUN, max: MAX_TIKET_PER_AKUN };
+  }
+  const email = String(state.userEmail).toLowerCase();
+  const title = String(ev.title || '').toLowerCase();
+
+  const used = (state.tickets || [])
+    .filter(t => {
+      const sameOwner = String(t.ownerEmail || t.contact || '').toLowerCase() === email;
+      const sameEvent = String(t.eventTitle || '').toLowerCase() === title;
+      const isBooth = String(t.type || '').toLowerCase().includes('tenant') || Boolean(t.boothSlot);
+      return sameOwner && sameEvent && !isBooth;
+    })
+    .reduce((sum, t) => {
+      const q = Number(t.qty);
+      return sum + (q > 0 ? q : 1);
+    }, 0);
+
+  return {
+    used,
+    remaining: Math.max(0, MAX_TIKET_PER_AKUN - used),
+    max: MAX_TIKET_PER_AKUN
+  };
+}
+
+window.updateAttendeeName = function(index, value) {
+  if (!Array.isArray(state.attendeeNames)) state.attendeeNames = [];
+  state.attendeeNames[index] = value;
+};
+
+function renderAttendeeInputs(qty) {
+  if (qty <= 1) return '';
+  if (!Array.isArray(state.attendeeNames)) state.attendeeNames = [];
+  const defaultFirst = state.userName || 'Pengunjung Sougen';
+
+  let fields = '';
+  for (let i = 0; i < qty; i++) {
+    const val = state.attendeeNames[i] !== undefined
+      ? state.attendeeNames[i]
+      : (i === 0 ? defaultFirst : '');
+    fields += `
+      <div style="margin-bottom:8px;">
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#0c4a6e;margin-bottom:4px;">
+          Nama Peserta ${i + 1} ${i === 0 ? '(Pemesan Utama)' : '(Opsional)'}
+        </label>
+        <input
+          type="text"
+          value="${escapeHtml(val)}"
+          placeholder="Masukkan nama pemegang tiket #${i + 1}"
+          oninput="updateAttendeeName(${i}, this.value)"
+          style="width:100%;padding:9px 12px;border:1.5px solid #bae6fd;border-radius:10px;font-size:16px;background:#ffffff;color:#0c4a6e;"
+        >
+      </div>
+    `;
+  }
+
+  return `
+    <div style="margin:14px 0;padding:14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;">
+      <div style="font-size:0.85rem;font-weight:800;color:#0c4a6e;margin-bottom:4px;">
+        Data Pemegang Tiket (Rombongan ${qty} Orang)
+      </div>
+      <p style="margin:0 0 10px;font-size:0.78rem;color:#64748b;">
+        Setiap peserta akan mendapat 1 kode E-Ticket QR terpisah agar tetap bisa check-in meskipun datang berbeda jam.
+      </p>
+      ${fields}
+    </div>
+  `;
+}
