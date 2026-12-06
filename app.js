@@ -3497,6 +3497,88 @@ window.renderGoogleProfileMenu = function(fallbackName, fallbackEmail) {
   `;
 };
 
+
+const SOUGEN_WA_PANITIA = "6281234567890";
+
+function toggleSougenFaq(btn) {
+  const item = btn.closest(".sc-faq-item");
+  if (item) item.classList.toggle("open");
+}
+
+function renderInfoLengkapSection(ev) {
+  const title = ev?.title || ev?.name || "Event Sougen Creative";
+  const location = ev?.location || ev?.venue || "Phinisi Point Mall, Makassar";
+  const address = ev?.address || ev?.city || location;
+  const mapsUrl = ev?.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+  const waText = encodeURIComponent(`Halo Panitia Sougen Creative, saya ingin bertanya tentang event ${title}.`);
+
+  const rundown = ev?.rundown || [
+    { time: "10:00", title: "Open Gate & Penukaran Gelang", note: "Scan E-Ticket QR di gate utama" },
+    { time: "13:00", title: "Cosplay Walk (Coswalk)", note: "Panggung utama" },
+    { time: "16:00", title: "Guest Star & Anisong Performance", note: "Live stage & interaksi audiens" },
+    { time: "20:00", title: "Awarding & Closing", note: "Pengumuman pemenang & foto bersama" }
+  ];
+
+  const perks = ev?.perks || [
+    "Akses penuh seluruh area panggung utama & bazar UMKM",
+    "E-Ticket QR otomatis dengan validasi Anti-Duplicate Check-in",
+    "Akses area photobooth & community gathering"
+  ];
+
+  const faqs = ev?.faqs || [
+    { q: "Aturan Properti Cosplay", a: "Properti berbahan busa hati (EVA foam), kayu ringan, atau PVC diperbolehkan. Senjata tajam asli dan airsoft dilarang masuk." },
+    { q: "Kebijakan Refund Tiket", a: "Tiket yang sudah dibeli tidak dapat di-refund, namun dapat dipindahtangankan dengan menunjukkan E-Ticket QR resmi." },
+    { q: "Cara Tukar E-Ticket QR", a: "Tunjukkan QR Code dari menu E-Ticket Saya di HP Anda kepada petugas di pintu masuk." }
+  ];
+
+  return `
+    <section class="sc-info-grid">
+      <div class="sc-info-card">
+        <h3>Jadwal & Rundown</h3>
+        <ul class="sc-rundown-list">
+          ${rundown.map(r => `
+            <li class="sc-rundown-item">
+              <span class="sc-rundown-time">${r.time}</span>
+              <div><strong>${r.title}</strong><span>${r.note}</span></div>
+            </li>
+          `).join("")}
+        </ul>
+      </div>
+
+      <div class="sc-info-card">
+        <h3>Lokasi & Akses Peta</h3>
+        <p style="margin:0; font-size:0.86rem; color:#334155;"><strong>${location}</strong><br>${address}</p>
+        <div class="sc-map-box">
+          <strong>Petunjuk Arah Google Maps</strong><br>
+          <span style="color:#64748b; font-size:0.8rem;">Klik tombol di bawah untuk langsung membuka rute lokasi</span>
+        </div>
+        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="sc-btn-maps">Buka Google Maps →</a>
+      </div>
+
+      <div class="sc-info-card">
+        <h3>Aturan & FAQ</h3>
+        ${faqs.map((f, i) => `
+          <div class="sc-faq-item ${i === 0 ? "open" : ""}">
+            <button type="button" class="sc-faq-btn" onclick="toggleSougenFaq(this)">
+              <span>${f.q}</span><span>+</span>
+            </button>
+            <div class="sc-faq-ans">${f.a}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="sc-info-card">
+        <h3>Fasilitas Tiket & Bantuan</h3>
+        <ul class="sc-perk-list">
+          ${perks.map(p => `<li><strong style="color:#0284c7;">✓</strong><span>${p}</span></li>`).join("")}
+        </ul>
+        <a href="https://wa.me/${SOUGEN_WA_PANITIA}?text=${waText}" target="_blank" rel="noopener noreferrer" class="sc-btn-wa">
+          Tanya Panitia (WhatsApp)
+        </a>
+      </div>
+    </section>
+  `;
+}
 window.toggleSougenProfileMenu = function(e) {
   if (e) e.stopPropagation();
   const wrap = document.getElementById('sougenProfileMenu');
