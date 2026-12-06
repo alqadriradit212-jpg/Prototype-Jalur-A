@@ -1071,7 +1071,7 @@ if (quota.remaining > 0 && (state.ticketQty || 1) > quota.remaining) state.ticke
               <div class="qty-stepper" aria-label="Jumlah tiket">
                 <button type="button" onclick="changeTicketQty(-1)" aria-label="Kurangi jumlah">−</button>
                 <span>${state.ticketQty}</span>
-                onclick="changeTicketQty(1, ${quota.remaining})"
+                <button type="button" onclick="changeTicketQty(1, ${quota.remaining})">+</button>
               </div>
               <button type="button" class="btn btn-gold" style="height:42px;padding:0 22px;border-radius:9px;font-size:0.88rem;" onclick="openQuickTicketCheckout('${escapeHTML(ev.slug)}')">
                 ${ev.isPaid ? `Beli tiket (${formatRupiah(totalNominal)})` : 'Ambil tiket gratis'}
