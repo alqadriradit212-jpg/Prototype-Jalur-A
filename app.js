@@ -2488,7 +2488,6 @@ window.openQuickTicketCheckout = async function(slug) {
   const holderName = state.isLoggedIn && state.userName ? state.userName : 'Pengunjung Sougen';
   const totalAmount = (ev.price || 0) * qty;
 const quota = getAccountTicketUsage(ev);
-}
   if (qty > quota.remaining) {
     showToast(
       quota.remaining === 0
