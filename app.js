@@ -989,7 +989,8 @@ function renderHome() {
 function renderEventCheckout(slug) {
   const ev = state.events.find(e => e.slug === slug) || state.events[0];
   const totalNominal = (ev.price || 0) * state.ticketQty;
-
+const quota = getAccountTicketUsage(ev);
+if (quota.remaining > 0 && (state.ticketQty || 1) > quota.remaining) state.ticketQty = quota.remaining;
   return `
     <section class="section wrap" style="padding-top:28px;">
       <div style="margin-bottom:24px;">
@@ -1070,13 +1071,18 @@ function renderEventCheckout(slug) {
               <div class="qty-stepper" aria-label="Jumlah tiket">
                 <button type="button" onclick="changeTicketQty(-1)" aria-label="Kurangi jumlah">−</button>
                 <span>${state.ticketQty}</span>
-                <button type="button" onclick="changeTicketQty(1)" aria-label="Tambah jumlah">+</button>
+                onclick="changeTicketQty(1, ${quota.remaining})"
               </div>
               <button type="button" class="btn btn-gold" style="height:42px;padding:0 22px;border-radius:9px;font-size:0.88rem;" onclick="openQuickTicketCheckout('${escapeHTML(ev.slug)}')">
                 ${ev.isPaid ? `Beli tiket (${formatRupiah(totalNominal)})` : 'Ambil tiket gratis'}
               </button>
-            </div>
-            <p style="font-size:0.76rem;color:var(--muted);margin-bottom:12px;">Maksimal 4 tiket per transaksi. E-ticket terbit setelah pembayaran.</p>
+            </div><p style="font-size:0.76rem;color:var(--muted);margin-bottom:12px;">
+     ${quota.remaining === 0
+       ? `<span style="color:#dc2626;font-weight:700;">Batas maksimal ${quota.max} tiket per akun untuk event ini sudah tercapai (${quota.used}/${quota.max}).</span>`
+       : `Maksimal ${quota.max} tiket per akun untuk event ini (Terpakai: ${quota.used}/${quota.max} · Sisa kuota: ${quota.remaining}). E-ticket QR terbit terpisah per peserta.`
+     }
+   </p>
+   ${quota.remaining > 0 ? renderAttendeeInputs(state.ticketQty || 1) : ''}
           </div>
 
           <div class="video-accordion">
@@ -2467,13 +2473,26 @@ window.changeTicketQty = function(delta, maxLimit) {
     return;
   }
   const next = (state.ticketQty || 1) + delta;
+  const quota = getAccountTicketUsage(ev);
+  if (qty > quota.remaining) {
+    showToast(
+      quota.remaining === 0
+        ? `Akun Anda sudah mencapai batas maksimal ${quota.max} tiket untuk event ini.`
+        : `Sisa kuota akun Anda untuk event ini tinggal ${quota.remaining} tiket.`
+    );
+    return;
+  }
+  const attendees = [];
+  for (let i = 0; i < qty; i++) {
+    const customName = (state.attendeeNames && state.attendeeNames[i] ? state.attendeeNames[i].trim() : '');
+    attendees.push(customName || (i === 0 ? holderName : `${holderName} (Peserta ${i + 1})`));
+  }
   if (next < 1 || next > limit) {
     if (next > limit) showToast(`Maksimal ${limit} tiket lagi untuk akun Anda pada event ini.`);
     return;
   }
   state.ticketQty = next;
   router();
-};
 };
 window.toggleVideoAcc = function(key) { state.openAcc[key] = !state.openAcc[key]; router(); };
 
@@ -2482,7 +2501,20 @@ window.openQuickTicketCheckout = async function(slug) {
   const qty = state.ticketQty || 1;
   const holderName = state.isLoggedIn && state.userName ? state.userName : 'Pengunjung Sougen';
   const totalAmount = (ev.price || 0) * qty;
-
+const quota = getAccountTicketUsage(ev);
+  if (qty > quota.remaining) {
+    showToast(
+      quota.remaining === 0
+        ? `Akun Anda sudah mencapai batas maksimal ${quota.max} tiket untuk event ini.`
+        : `Sisa kuota akun Anda untuk event ini tinggal ${quota.remaining} tiket.`
+    );
+    return;
+  }
+  const attendees = [];
+  for (let i = 0; i < qty; i++) {
+    const customName = (state.attendeeNames && state.attendeeNames[i] ? state.attendeeNames[i].trim() : '');
+    attendees.push(customName || (i === 0 ? holderName : `${holderName} (Peserta ${i + 1})`));
+  }
   const newOrder = {
     invoiceId: 'INV-SOUGEN-' + Math.floor(100000 + Math.random() * 900000),
     ownerEmail: state.userEmail,
@@ -2496,7 +2528,8 @@ window.openQuickTicketCheckout = async function(slug) {
     boothSlot: null,
     amount: totalAmount,
     method: ev.isPaid ? state.payMethod : 'Gratis (Rp 0)',
-    status: ev.isPaid ? `LUNAS · ${state.payMethod}` : 'FREE PASS · GRATIS'
+    status: ev.isPaid ? `LUNAS · ${state.payMethod}` : 'FREE PASS · GRATIS',
+    qty: qty,
   };
 
   if (ev.isPaid) {
@@ -2705,8 +2738,29 @@ window.completeSimulatedPayment = async function() {
     method: methodDetail,
     status: `LUNAS · ${methodDetail}`
   };
-  try {
-    const created = await persistNewOrder(finalizedOrder);
+  try {let created = null;
+    const isBulkTicket = !finalizedOrder.boothSlot && (finalizedOrder.qty || 1) > 1;
+    if (isBulkTicket) {
+      const totalQty = finalizedOrder.qty;
+      const unitAmount = Math.round((finalizedOrder.amount || 0) / totalQty);
+      const names = Array.isArray(finalizedOrder.attendees) ? finalizedOrder.attendees : [];
+      for (let i = 0; i < totalQty; i++) {
+        const singleOrder = {
+          ...finalizedOrder,
+          holder: names[i] || `${finalizedOrder.holder || 'Pengunjung'} (Peserta ${i + 1})`,
+          qty: 1,
+          amount: unitAmount,
+          type: `Tiket Event (Peserta ${i + 1}/${totalQty})`
+        };
+        created = await persistNewOrder(singleOrder);
+      }
+      state.attendeeNames = [];
+      state.ticketQty = 1;
+    } else {
+      created = await persistNewOrder(finalizedOrder);
+      state.attendeeNames = [];
+      state.ticketQty = 1;
+    }
     if (state.apiConnected && created && created.code) {
       try {
         await apiRequest('payment/webhook', 'POST', {
