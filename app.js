@@ -3361,7 +3361,7 @@ function router() {
     const slug = hash.replace('#/event/', '');
     const ev = state.events.find(e => e.slug === slug) || state.events[0];
     updateSEO(hash, ev);
-    main.innerHTML = renderEventCheckout(slug);
+    main.innerHTML = renderEventCheckout(slug) + `<div style="max-width:1140px;margin:0 auto;padding:0 20px 48px;">${renderInfoLengkapSection(ev)}</div>`;
   } else if (hash.startsWith('#/pembayaran')) {
     updateSEO(hash);
     main.innerHTML = renderPaymentPage();
