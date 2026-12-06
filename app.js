@@ -2460,11 +2460,20 @@ window.copyTextToClipboard = function(txt, toastMsg) {
   showToast(toastMsg || 'Berhasil disalin!');
 };
 
-window.changeTicketQty = function(delta) {
+window.changeTicketQty = function(delta, maxLimit) {
+  const limit = typeof maxLimit === 'number' ? Math.min(MAX_TIKET_PER_AKUN, maxLimit) : MAX_TIKET_PER_AKUN;
+  if (limit <= 0) {
+    showToast(`Kuota maksimal ${MAX_TIKET_PER_AKUN} tiket per akun untuk event ini sudah penuh.`);
+    return;
+  }
   const next = (state.ticketQty || 1) + delta;
-  if (next < 1 || next > 4) return;
+  if (next < 1 || next > limit) {
+    if (next > limit) showToast(`Maksimal ${limit} tiket lagi untuk akun Anda pada event ini.`);
+    return;
+  }
   state.ticketQty = next;
   router();
+};
 };
 window.toggleVideoAcc = function(key) { state.openAcc[key] = !state.openAcc[key]; router(); };
 
