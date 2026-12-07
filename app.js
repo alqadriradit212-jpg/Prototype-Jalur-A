@@ -3706,7 +3706,13 @@ window.updateAttendeeName = function(index, value) {
   if (!Array.isArray(state.attendeeNames)) state.attendeeNames = [];
   state.attendeeNames[index] = value;
 };
-const escapeHtml = escapeHTML;
+function escapeHTML(str) {
+    const map = { '&': '\x26amp;', '<': '\x26lt;', '>': '\x26gt;', '"': '\x26quot;', "'": '\x26#39;' };
+    return String(str == null ? '' : str).replace(/[&<>"']/g, m => map[m]);
+  }
+  function escapeHtml(str) {
+    return escapeHTML(str);
+  }
 function renderAttendeeInputs(qty) {
   if (qty <= 1) return '';
   if (!Array.isArray(state.attendeeNames)) state.attendeeNames = [];
