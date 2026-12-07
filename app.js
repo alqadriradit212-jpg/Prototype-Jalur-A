@@ -385,7 +385,7 @@ const state = {
   ]
 };
 
-function escapeHTML(str) {
+function escapehtml(str) {
   return String(str === undefined || str === null ? '' : str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
